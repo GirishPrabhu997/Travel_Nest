@@ -9,6 +9,7 @@ const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
 const wrapAsync = require("./utils/wrapAsync.js")
 const ExpressError = require("./utils/ExpressError.js");
 const {listingSchema} = require("./schema.js");
+const Reveiw = require("./models/review.js")
 
 main().then(() => {
   console.log("Connected to MongoDB");
@@ -66,7 +67,7 @@ app.get("/listings/:id",wrapAsync(async (req, res) => {
   res.redirect("/listings");
 })
 );
-
+ 
 //edit route
 app.get("/listings/:id/edit",wrapAsync(async (req, res) => {
   let {id} = req.params;
@@ -89,6 +90,18 @@ app.delete("/listings/:id",wrapAsync(async (req, res) => {
   await Listing.findByIdAndDelete(id);
   res.redirect("/listings");
 }))
+
+//reveiws
+//post route
+app.post("/listings/:id/reviews", wrapAsync(async (req, res) => {
+  let listing = await Listing.findById(req.params.id);
+  let newReview = new Reveiw(req.body.review);
+  listing.reviews.push(newReview);
+  await newReview.save();
+  await listing.save();
+  res.redirect(`/listings/${listing._id}`);
+}))
+
 // app.get("/testListing", async(req,res) => {
 //   let sampleListing = new Listing({
 //     title: "My New Villa",
