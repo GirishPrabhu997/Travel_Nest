@@ -7,12 +7,15 @@ module.exports.listingSchema = Joi.object({
         price: Joi.number().required().min(0),
         location: Joi.string().required(),
         country: Joi.string().required(),
-        image: Joi.object({
-            url: Joi.string().allow(null, "").optional(),
-            filename: Joi.string().allow(null, "").optional()
+        image: Joi.alternatives().try(
+    Joi.string(),
+    Joi.object({
+        url: Joi.string().allow("", null),
+        filename: Joi.string().allow("", null)
+    })
+).required()
         })
-    }).required()
-});
+    }).required();
 
 module.exports.reviewSchema = Joi.object({
     review: Joi.object({
