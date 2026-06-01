@@ -31,6 +31,7 @@
      
     <div class="col-8 offset-3 mb-3">
     <% if(currUser) { %>
+      <hr/>
       <h4>Leave a Reviews</h4>
       
       <form action="/listings/<%= listing._id %>/reviews" method="POST" novalidate class="needs-validation">
@@ -60,9 +61,10 @@
       </form>
       <br/>
     <% } %>
-      <hr>
-      <p><b>Reviews</b></p>
+      
+     <% if(listing.reviews.length > 0) { %> 
       <div class="row">
+        <p><b>All Reviews</b></p>
       <% for(let review of listing.reviews) { %>
         <div class="card col-5 ms-3 mb-3">
           <div class="card-body">
@@ -77,5 +79,18 @@
         </div>
       <% } %>
       </div>
+      <% } %>
     </div>
+      <div class="col-8 offset-3 mb-3">
+        <h3>Where you'll be</h3>
+          <div id="map"></div>
+      </div>
+      
+   <script> 
+  const coordinates = <%- JSON.stringify(listing.geometry.coordinates) %>;
+ </script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/script.js"></script>
+ 
+      
 </div>

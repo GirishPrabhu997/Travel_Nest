@@ -1,5 +1,8 @@
 {
-  "name": "airbnb",
+  "engine":{
+    "node": "24.11.1"
+   },
+    "name": "airbnb",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
@@ -11,7 +14,11 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "axios": "^1.16.1",
+    "cloudinary": "^2.10.0",
     "connect-flash": "^0.1.1",
+    "connect-mongo": "^4.6.0",
+    "dotenv": "^17.4.2",
     "ejs": "^3.1.10",
     "ejs-mate": "^4.0.0",
     "express": "^5.2.1",
@@ -19,8 +26,11 @@
     "express-sessions": "^1.0.6",
     "joi": "^18.0.2",
     "joy": "^0.1.1",
+    "leaflet": "^1.9.4",
     "method-override": "^3.0.0",
     "mongoose": "^9.0.2",
+    "multer": "^2.1.1",
+    "multer-storage-cloudinary": "^4.0.0",
     "passport": "^0.7.0",
     "passport-local": "^1.0.0",
     "passport-local-mongoose": "^9.0.1"

@@ -4,13 +4,12 @@
     </br></br>
 <h3>Create New Listing</h3>
 </br>
-    <form method="POST" action="/listings" novalidate class="row g-3 needs-validation">
+    <form method="POST" action="/listings" novalidate class="row g-3 needs-validation" enctype="multipart/form-data">
         <div class="mb-3">
             <label for="title" class="form-label">Title</label>
             <input name="listing[title]" placeholder="Add a catchy title" type="text" class="form-control" required>
             <div class="invalid-feedback">
                  Please choose a title.
-             </div>
         </div>
         
         <div class="mb-3">
@@ -20,13 +19,9 @@
                  Please enter a valid description.
              </div>
         </div>
-        
         <div class="mb-3">
-            <label for="image" class="form-label">Image Link </Link></label>
-            <input name="listing[image]" placeholder="enter image" type="text" class="form-control" >
-            <div class="invalid-feedback">
-                 Please enter a valid image link.
-             </div>
+            <label for="image" class="form-label">upload Listing Image</Link></label>
+            <input name="listing[image]" type="file" class="form-control" >
         </div>
         <div class="row">
             <div class="mb-3 col-md-4">
