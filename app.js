@@ -79,6 +79,9 @@ app.use((req,res,next) => {
 })
 
 app.use("/listings", listingRouter);
+app.get("/", (req, res) => {
+  res.redirect("/listings");
+});
 app.use("/listings/:id/reviews", reviewsRouter);
 app.use("/", userRoutes);
 
