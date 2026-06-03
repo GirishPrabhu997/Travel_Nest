@@ -50,6 +50,8 @@
  .listing-card{
    border:none !important;
    margin-bottom: 2rem;
+   width: 100% !important;
+
  }
 
  .card-img-top{
