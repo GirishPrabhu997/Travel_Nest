@@ -24,6 +24,10 @@ module.exports.showListing = async (req, res) => {
 }
 
 module.exports.createListing = async(req,res) =>{
+  if (!req.file) {
+    req.flash("error", "Image upload failed. Please try again.");
+    return res.redirect("/listings/new");
+  }
   let url = req.file.path;
   let filename = req.file.filename;
  let location = req.body.listing.location;
