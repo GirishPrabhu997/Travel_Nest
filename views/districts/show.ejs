@@ -1,4 +1,4 @@
-<% layout("/layouts/boilerplate") %>
+﻿<% layout("/layouts/boilerplate") %>
 
 <%
   const safeDistrict = district && typeof district === "object" ? district : {};
@@ -15,39 +15,65 @@
       .replace(/^-|-$/g, "");
   }
 
-  const MANUAL_DISTRICT_SLUGS = new Set([
-    "kalaburagi",
-    "mysuru",
-    "udupi",
-    "dakshina-kannada",
-    "uttara-kannada",
-    "bidar",
-    "vijayanagara",
-    "shivamogga",
-    "chikkamagaluru",
-    "kodagu"
-  ]);
+  const DISTRICT_IMAGE_MAPS = {
+    kalaburagi: [
+      "/images/districts/kalaburagi/fort.jpg",
+      "/images/districts/kalaburagi/temple.jpg",
+      "/images/districts/kalaburagi/Buddha_Vihar.jpg"
+    ],
+    bidar: [
+      "/images/districts/bidar/place-1.jpg",
+      "/images/districts/bidar/place-2.jpg",
+      "/images/districts/bidar/place-3.jpg"
+    ],
+    chikkamagaluru: [
+      "/images/districts/chikkamagaluru/place-1.jpg",
+      "/images/districts/chikkamagaluru/place-2.jpg",
+      "/images/districts/chikkamagaluru/place-3.jpg"
+    ],
+    "dakshina-kannada": [
+      "/images/districts/dakshina-kannada/place-1.jpg",
+      "/images/districts/dakshina-kannada/place-2.jpg",
+      "/images/districts/dakshina-kannada/place-3.jpg"
+    ],
+    kodagu: [
+      "/images/districts/kodagu/place-1.jpg",
+      "/images/districts/kodagu/place-2.jpg",
+      "/images/districts/kodagu/place-3.jpg"
+    ],
+    mysuru: [
+      "/images/districts/mysuru/place-1.jpg",
+      "/images/districts/mysuru/place-2.jpg",
+      "/images/districts/mysuru/place-3.jpg"
+    ],
+    shivamogga: [
+      "/images/districts/shivamogga/place-1.jpg",
+      "/images/districts/shivamogga/place-2.jpg",
+      "/images/districts/shivamogga/place-3.jpg"
+    ],
+    udupi: [
+      "/images/districts/udupi/place-1.jpg",
+      "/images/districts/udupi/place-2.jpg",
+      "/images/districts/udupi/place-3.jpg"
+    ],
+    "uttara-kannada": [
+      "/images/districts/uttara-kannada/place-1.jpg",
+      "/images/districts/uttara-kannada/place-2.jpg",
+      "/images/districts/uttara-kannada/place-3.jpg"
+    ],
+    vijayanagara: [
+      "/images/districts/vijayanagara/place-1.jpg",
+      "/images/districts/vijayanagara/place-2.jpg",
+      "/images/districts/vijayanagara/place-3.jpg"
+    ]
+  };
 
   const districtSlug = toDistrictSlug(districtName);
-  const isManualDistrict = MANUAL_DISTRICT_SLUGS.has(districtSlug);
-
-  function getLocalFallbackImage(place, idx) {
-    if (place && typeof place.image === "string" && place.image.trim()) {
-      return place.image.trim();
-    }
-    if (districtSlug === "kalaburagi") {
-      const kalaburagiMap = [
-        "/images/districts/kalaburagi/kalaburagi-fort.jfif",
-        "/images/districts/kalaburagi/sharanabasaveshwara-temple.jfif",
-        "/images/districts/kalaburagi/buddha-vihar.jpg"
-      ];
-      return kalaburagiMap[idx] || "/images/districts/kalaburagi/hero.jpg";
-    }
-    if (isManualDistrict) {
-      return `/images/districts/${districtSlug}/place-${idx + 1}.jpg`;
-    }
-    return districtSlug ? `/images/districts/${districtSlug}/hero.jpg` : "";
-  }
+  const safeLocalImages = Array.isArray(locals.localImages) && locals.localImages.length
+    ? locals.localImages
+    : (DISTRICT_IMAGE_MAPS[districtSlug] || []);
+  const isManualDistrict = safeLocalImages.length > 0;
+  const blankPixel = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 %>
 
 <div class="container py-4">
@@ -55,7 +81,6 @@
     &larr; Back to Explore
   </a>
 
-  <!-- Hero Info -->
   <div class="p-4 p-md-5 rounded-4 shadow-sm bg-light border mb-4">
     <h1 class="fw-bold text-danger mb-2"><%= districtName %></h1>
     <p class="lead text-secondary mb-3"><%= safeDistrict.info || "" %></p>
@@ -83,26 +108,28 @@
     </div>
   </div>
 
-  <!-- 3 Famous Places -->
   <h3 class="fw-bold mb-3">Famous Places to Visit in <%= districtName %></h3>
   <div class="row row-cols-1 row-cols-md-3 g-4">
     <% normalizedPlaces.forEach((place, idx) => { %>
       <%
-        const localImg = getLocalFallbackImage(place, idx);
-        const heroFallback = districtSlug ? `/images/districts/${districtSlug}/hero.jpg` : "/images/districts/kalaburagi/hero.jpg";
-        const initialSrc = isManualDistrict ? localImg : (place.image || "");
+        const mappedSrc = safeLocalImages[idx] || safeLocalImages[0] || "";
+        const imgSrc = isManualDistrict
+          ? mappedSrc
+          : ((place.image && place.image.trim()) ? place.image.trim() : blankPixel);
       %>
       <div class="col">
         <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
           <img
             id="dist-place-img-<%= idx %>"
-            src="<%= initialSrc %>"
-            data-local-src="<%= localImg %>"
-            data-hero-src="<%= heroFallback %>"
-            onerror="this.onerror=null; if (this.dataset.heroSrc && this.src.indexOf(this.dataset.heroSrc) === -1) { this.src = this.dataset.heroSrc; }"
+            src="<%= imgSrc %>"
+            data-local-src="<%= mappedSrc %>"
+            onerror="this.onerror=null; this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.classList.remove('d-none');"
             alt="<%= place.name %>"
             style="height: 220px; width: 100%; object-fit: cover; background: #f1f3f5;"
           />
+          <div class="d-none d-flex align-items-center justify-content-center text-muted small" style="height: 220px; background: #f1f3f5;">
+            Image unavailable
+          </div>
           <div class="card-body">
             <h5 class="card-title fw-bold mb-2">&#128205; <%= place.name %></h5>
             <% if (place.desc) { %>
@@ -115,6 +142,7 @@
   </div>
 </div>
 
+<% if (!isManualDistrict) { %>
 <div
   id="districtMeta"
   data-district="<%- encodeURIComponent(JSON.stringify(String(districtName || ''))) %>"
@@ -123,160 +151,50 @@
 ></div>
 
 <script>
-  const metaEl = document.getElementById("districtMeta");
-  const districtName = JSON.parse(decodeURIComponent(metaEl.dataset.district));
-  const places = JSON.parse(decodeURIComponent(metaEl.dataset.places));
+  (async function () {
+    const metaEl = document.getElementById("districtMeta");
+    if (!metaEl) return;
+    const districtName = JSON.parse(decodeURIComponent(metaEl.dataset.district));
+    const places = JSON.parse(decodeURIComponent(metaEl.dataset.places));
 
-  const MANUAL_DISTRICT_SLUGS = new Set([
-    "kalaburagi",
-    "mysuru",
-    "udupi",
-    "dakshina-kannada",
-    "uttara-kannada",
-    "bidar",
-    "vijayanagara",
-    "shivamogga",
-    "chikkamagaluru",
-    "kodagu"
-  ]);
+    function toHttps(url) {
+      return url ? url.replace(/^http:\/\//i, "https://") : null;
+    }
 
-  function toDistrictSlug(name) {
-    return String(name || "")
-      .trim()
-      .toLowerCase()
-      .replace(/chikkamahalur/g, "chikkamagaluru")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-  }
-
-  const districtSlug = toDistrictSlug(districtName);
-  const isManualDistrict = MANUAL_DISTRICT_SLUGS.has(districtSlug);
-
-  // Quick disambiguation overrides for stubborn Indian landmarks
-  const WIKI_OVERRIDES = {
-    "mysore palace": "Mysore Palace",
-    "mysuru palace": "Mysore Palace",
-    "chamundi hill": "Chamundi Hills",
-    "chamundi hills": "Chamundi Hills",
-    "st. philomena's church": "St. Philomena's Cathedral, Mysore",
-    "st philomena's church": "St. Philomena's Cathedral, Mysore"
-  };
-
-  function toHttps(url) {
-    return url ? url.replace(/^http:\/\//i, "https://") : null;
-  }
-
-  function isBadThumb(url) {
-    if (!url) return true;
-    const lower = url.toLowerCase();
-    return (
-      lower.endsWith(".svg") ||
-      lower.includes("flag_of_") ||
-      lower.includes("coat_of_arms") ||
-      lower.includes("locator_map") ||
-      lower.includes("logo") ||
-      lower.includes("icon")
-    );
-  }
-
-  function normalizeKey(str) {
-    return String(str || "").trim().toLowerCase().replace(/\s+/g, " ");
-  }
-
-  async function fetchSummaryByTitle(title) {
-    try {
-      const res = await fetch(
-        `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}?redirect=true`
+    function isBadThumb(url) {
+      if (!url) return true;
+      const lower = url.toLowerCase();
+      return (
+        lower.endsWith(".svg") ||
+        lower.includes("flag_of_") ||
+        lower.includes("coat_of_arms") ||
+        lower.includes("locator_map") ||
+        lower.includes("logo") ||
+        lower.includes("icon")
       );
-      if (!res.ok) return null;
-      const data = await res.json();
-      if (data.type === "disambiguation") return null;
-      const src = toHttps(data.thumbnail?.source);
-      return isBadThumb(src) ? null : src;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  async function searchWikiTitles(query) {
-    try {
-      const url =
-        `https://en.wikipedia.org/w/api.php?action=query&list=search` +
-        `&srsearch=${encodeURIComponent(query)}&srlimit=3&format=json&origin=*`;
-      const res = await fetch(url);
-      if (!res.ok) return [];
-      const data = await res.json();
-      return (data.query?.search || []).map((item) => item.title).filter(Boolean);
-    } catch (_) {
-      return [];
-    }
-  }
-
-  async function fetchCommonsImage(query) {
-    try {
-      const url =
-        `https://commons.wikimedia.org/w/api.php?action=query&generator=search` +
-        `&gsrnamespace=6&gsrsearch=${encodeURIComponent(query)}` +
-        `&gsrlimit=3&prop=imageinfo&iiprop=url&iiurlwidth=600&format=json&origin=*`;
-      const res = await fetch(url);
-      if (!res.ok) return null;
-      const data = await res.json();
-      const pages = Object.values(data.query?.pages || {});
-      for (const page of pages) {
-        const info = page.imageinfo?.[0];
-        const candidate = toHttps(info?.thumburl || info?.url);
-        if (!isBadThumb(candidate)) return candidate;
-      }
-    } catch (_) {}
-    return null;
-  }
-
-  async function resolveDistrictPlaceImage(place, district) {
-    const key = normalizeKey(place.name);
-    if (WIKI_OVERRIDES[key]) {
-      const overrideThumb = await fetchSummaryByTitle(WIKI_OVERRIDES[key]);
-      if (overrideThumb) return overrideThumb;
     }
 
-    const directTitles = [
-      `${place.name}, ${district}`,
-      `${place.name} (${district})`,
-      `${place.name} Karnataka`,
-      place.name
-    ];
-
-    for (const title of directTitles) {
-      const thumb = await fetchSummaryByTitle(title);
-      if (thumb) return thumb;
-    }
-
-    const searchQueries = [
-      `${place.name} ${district} Karnataka`,
-      `${place.name} Karnataka India`
-    ];
-
-    for (const q of searchQueries) {
-      const titles = await searchWikiTitles(q);
-      for (const title of titles) {
-        const thumb = await fetchSummaryByTitle(title);
-        if (thumb) return thumb;
+    async function fetchSummaryByTitle(title) {
+      try {
+        const res = await fetch(
+          `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}?redirect=true`
+        );
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data.type === "disambiguation") return null;
+        const src = toHttps(data.thumbnail?.source);
+        return isBadThumb(src) ? null : src;
+      } catch (_) {
+        return null;
       }
     }
 
-    return await fetchCommonsImage(`${place.name} ${district} Karnataka`);
-  }
-
-  if (!isManualDistrict) {
-    places.forEach(async (place, idx) => {
+    for (let idx = 0; idx < places.length; idx++) {
       const img = document.getElementById(`dist-place-img-${idx}`);
-      if (!img) return;
-
-      const resolved = await resolveDistrictPlaceImage(place, districtName);
-      if (resolved) {
-        img.src = resolved;
-      } else if (img.dataset.localSrc) {
-        img.src = img.dataset.localSrc;
-      }
-    });
-  }
+      if (!img) continue;
+      const thumb = await fetchSummaryByTitle(`${places[idx].name}, ${districtName}`);
+      if (thumb) img.src = thumb;
+    }
+  })();
 </script>
+<% } %>
