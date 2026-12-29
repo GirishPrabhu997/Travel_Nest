@@ -1,122 +1,324 @@
 <% layout("/layouts/boilerplate") %>
-    
-    <style>
-       #filters{
-        display: flex;
-        flex-wrap: wrap;
-          align-items: center;
-       } 
-       .filter{
-        text-align: center;
-        margin-right: 2rem;
-        margin-top: 2rem;
-        opacity: 0.8;
-       }
-       .filter:hover{
-        opacity: 1;
-        cursor: pointer;
-       }
-       .filter p{
-        font-size: 0.9rem;
-        font-weight: 500;
-       }
-       .tax-info{
-       display:none
-       }
-       .tax-toggle{
-        border: 1px solid black;
-        height: 3rem;
-        padding: 1rem;
-        border-radius: 1rem;
-        display: flex;
-        margin-left: 2.5rem;
-        align-items: center;
-       }
-    </style>
 
-    <div id="filters">
-        <div class="filter">
-           <div><i class="fa-solid fa-fire"></i></div>
-            <p>Trending</p>
+<style>
+  #filters {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1rem 0;
+    scrollbar-width: none;
+  }
+  #filters::-webkit-scrollbar {
+    display: none;
+  }
+  .filter {
+    text-align: center;
+    opacity: 0.75;
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    border-bottom: 2px solid transparent;
+    padding-bottom: 0.35rem;
+  }
+  .filter:hover {
+    opacity: 1;
+    cursor: pointer;
+    transform: translateY(-1px);
+    color: #000;
+  }
+  .filter.active {
+    opacity: 1;
+    border-bottom: 2px solid #fe424d;
+    color: #fe424d;
+  }
+  .filter p {
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin: 0.25rem 0 0;
+  }
+  .tax-info {
+    display: none;
+  }
+  .tax-toggle {
+    border: 1px solid #d4d4d4;
+    height: 3rem;
+    padding: 0 1rem;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    margin-left: auto;
+    background: #fafafa;
+  }
+  .listing-link {
+    text-decoration: none;
+    color: inherit;
+  }
+  .listing-card {
+    border: none !important;
+    margin-bottom: 1.5rem;
+  }
+  .listing-card .card-img-top {
+    border-radius: 1rem !important;
+    object-fit: cover;
+    transition: transform 0.25s ease;
+  }
+  .listing-card:hover .card-img-top {
+    transform: scale(1.02);
+  }
+  .listing-card .card-body {
+    padding: 0.6rem 0.15rem !important;
+  }
+  .city-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 1rem 1rem 0 0;
+  }
+  .karnataka-panel .form-select,
+  .karnataka-panel select {
+    border-color: #fe424d;
+    color: #fe424d;
+    background-color: #fff5f6;
+  }
+  .karnataka-panel .form-select:focus,
+  .karnataka-panel select:focus {
+    border-color: #fe424d;
+    box-shadow: 0 0 0 0.2rem rgba(254, 66, 77, 0.22);
+    outline: none;
+  }
+</style>
+
+<!-- Category Switcher Bar (each pill opens its dedicated /categories/:slug page) + Tax Toggle -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-bottom mb-4">
+  <div id="filters">
+    <a href="/listings" class="filter <%= !activeCategory ? 'active' : '' %>">
+      <div><i class="fa-solid fa-border-all"></i></div>
+      <p>All</p>
+    </a>
+    <a href="/categories/trending" class="filter <%= activeCategory === 'Trending' ? 'active' : '' %>">
+      <div><i class="fa-solid fa-fire"></i></div>
+      <p>Trending</p>
+    </a>
+    <a href="/categories/rooms" class="filter <%= activeCategory === 'Rooms' ? 'active' : '' %>">
+      <div><i class="fa-solid fa-bed"></i></div>
+      <p>Rooms</p>
+    </a>
+    <a href="/categories/iconic-cities" class="filter <%= activeCategory === 'Iconic cities' ? 'active' : '' %>">
+      <div><i class="fa-solid fa-mountain-city"></i></div>
+      <p>Iconic cities</p>
+    </a>
+    <a href="/categories/mountains" class="filter <%= activeCategory === 'Mountains' ? 'active' : '' %>">
+      <div><i class="fa-solid fa-mountain"></i></div>
+      <p>Mountains</p>
+    </a>
+    <a href="/categories/castles" class="filter <%= activeCategory === 'Castles' ? 'active' : '' %>">
+      <div><i class="fa-brands fa-fort-awesome"></i></div>
+      <p>Castles</p>
+    </a>
+    <a href="/categories/amazing-pools" class="filter <%= activeCategory === 'Amazing pools' ? 'active' : '' %>">
+      <div><i class="fa-solid fa-person-swimming"></i></div>
+      <p>Amazing pools</p>
+    </a>
+    <a href="/categories/camping" class="filter <%= activeCategory === 'Camping' ? 'active' : '' %>">
+      <div><i class="fa-solid fa-campground"></i></div>
+      <p>Camping</p>
+    </a>
+    <a href="/categories/farms" class="filter <%= activeCategory === 'Farms' ? 'active' : '' %>">
+      <div><i class="fa-solid fa-cow"></i></div>
+      <p>Farms</p>
+    </a>
+    <a href="/categories/arctic" class="filter <%= activeCategory === 'Arctic' ? 'active' : '' %>">
+      <div><i class="fa-solid fa-snowflake"></i></div>
+      <p>Arctic</p>
+    </a>
+    <a href="/categories/boats" class="filter <%= activeCategory === 'Boats' ? 'active' : '' %>">
+      <div><i class="fa-solid fa-ship"></i></div>
+      <p>Boats</p>
+    </a>
+    <a href="/categories/domes" class="filter <%= activeCategory === 'Domes' ? 'active' : '' %>">
+      <div><i class="fa-solid fa-igloo"></i></div>
+      <p>Domes</p>
+    </a>
+  </div>
+
+  <div class="tax-toggle mb-2 mb-md-0">
+    <div class="form-check-reverse form-switch mb-0">
+      <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
+      <label class="form-check-label small fw-medium" for="switchCheckDefault">Display total after taxes</label>
+    </div>
+  </div>
+</div>
+
+<!-- Explore Karnataka Dropdown (Navigates to /districts/:name) -->
+<% if (typeof karnatakaDistricts !== "undefined" && karnatakaDistricts) { %>
+  <div class="karnataka-panel p-4 mb-4 rounded-4 shadow-sm bg-light border">
+    <div class="row align-items-center g-3">
+      <div class="col-md-6">
+        <h5 class="fw-bold mb-1">Explore Karnataka</h5>
+        <p class="text-muted small mb-0">Pick a district—or use the search bar at the top</p>
+      </div>
+
+      <div class="col-md-6">
+        <select id="districtSelect" class="form-select form-select-lg rounded-pill shadow-sm">
+          <option value="">-- Select a District --</option>
+          <% Object.keys(karnatakaDistricts).sort().forEach(district => { %>
+            <option value="<%= district %>"><%= district %></option>
+          <% }) %>
+        </select>
+      </div>
+    </div>
+  </div>
+<% } %>
+
+<!-- Active Filter Badge (only shown when filtering) -->
+<% if (activeCategory || searchQuery) { %>
+  <div class="d-flex align-items-center gap-2 mb-3">
+    <span class="text-muted small">
+      Showing <strong><%= allListings.length %></strong> stay(s)
+      <% if (activeCategory) { %> in <strong><%= activeCategory %></strong><% } %>
+      <% if (searchQuery) { %> matching "<strong><%= searchQuery %></strong>"<% } %>
+    </span>
+    <a href="/listings" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2">Clear</a>
+  </div>
+<% } %>
+
+<!-- Listings Grid -->
+<% if (!allListings || allListings.length === 0) { %>
+  <div class="card border-0 shadow-sm rounded-4 p-5 text-center my-4">
+    <h5 class="fw-bold mb-2">No stays found</h5>
+    <p class="text-muted mb-3">
+      Try another category or run <code>node init/seedCategoriesAndRooms.js</code> to populate all 11 categories.
+    </p>
+    <div>
+      <a href="/listings" class="btn btn-danger rounded-pill px-4">Show all stays</a>
+    </div>
+  </div>
+<% } else { %>
+  <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
+    <% for (let listing of allListings) { %>
+      <a href="/listings/<%= listing._id %>" class="listing-link">
+        <div class="card col listing-card">
+          <img
+            src="<%= listing.image.url %>"
+            class="card-img-top"
+            alt="<%= listing.title %>"
+            style="height: 20rem"
+          />
+          <div class="card-body">
+            <p class="card-text mb-0">
+              <b><%= listing.title %></b><br />
+              &#8377;<%= (listing.price || 0).toLocaleString("en-IN") %> / night
+              <i class="tax-info">&nbsp;&nbsp;+12% tax</i>
+            </p>
+          </div>
         </div>
-        <div class="filter">
-           <div><i class="fa-solid fa-bed"></i></i></div>
-            <p>Rooms</p>
-        </div>
-            <div class="filter">
-           <div><i class="fa-solid fa-mountain-city"></i></i></div>
-            <p>Iconic cities</p>
-        </div>
-            <div class="filter">
-           <div><i class="fa-solid fa-mountain"></i></i></div>
-            <p>Mountains</p>
-        </div>
-         <div class="filter">
-           <div><i class="fa-brands fa-fort-awesome"></i></i></div>
-            <p>Castles</p>
-        </div>
-         <div class="filter">
-           <div><i class="fa-solid fa-person-swimming"></i></i></div>
-            <p>Amazing pools</p>
-        </div>
-         <div class="filter">
-           <div><i class="fa-solid fa-campground"></i></div>
-            <p>Camping</p>
-        </div>
-         <div class="filter">
-           <div><i class="fa-solid fa-cow"></i></div>
-            <p>Farms</p>
-        </div>
-         <div class="filter">
-           <div><i class="fa-solid fa-snowflake"></i></div>
-            <p>Arctic</p>
-        </div>
-         <div class="filter">
-           <div><i class="fa-solid fa-ship"></i></div>
-            <p>Boats</p>
-        </div>
-         <div class="filter">
-           <div><i class="fa-solid fa-igloo"></i></div>
-            <p>Domes</p>
-        </div>
-        
-        <div class="tax-toggle">
-            <div class="form-check-reverse form-switch">
-            <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
-            <label class="form-check-label" for="switchCheckDefault">Display total after taxes</label>
+      </a>
+    <% } %>
+  </div>
+<% } %>
+
+<!-- Iconic Indian Cities Section -->
+<% if (typeof famousIndianCities !== "undefined" && famousIndianCities) { %>
+  <div class="my-5">
+    <h4 class="fw-bold mb-3">Famous Cities Across India</h4>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+      <% famousIndianCities.forEach((city) => { %>
+        <div class="col">
+          <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+            <img
+              src="https://placehold.co/600x400?text=<%= encodeURIComponent(city.name) %>"
+              class="city-img"
+              alt="<%= city.name %>"
+              loading="lazy"
+            />
+            <div class="p-3">
+              <h5 class="fw-bold text-dark mb-1"><%= city.name %></h5>
+              <p class="small text-muted mb-2"><%= city.info %></p>
+              <p class="small mb-2"><strong>Speciality:</strong> <%= city.speciality %></p>
+              <ul class="small mb-0 ps-3">
+                <% (city.places || []).forEach(p => { %>
+                  <li><%= typeof p === "string" ? p : p.name %></li>
+                <% }) %>
+              </ul>
             </div>
-            </div>
-
+          </div>
+        </div>
+      <% }) %>
     </div>
-    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
-        <% for(let listing of allListings) { %>
-            <a href="/listings/<%= listing._id %>" class="listing-link">
-                <div class="card col listing-card">
-       <img src="<%= listing.image.url %>" class="card-img-top" alt="listing_image" style="height: 20rem">
-       <div class="card-img-overlay"></div>
-       <div class="card-body">
-         <p class="card-text"><b><%=listing.title %></b>
-            </br> &#8377;<%= listing.price.toLocaleString("en-IN") %> / night
-            <i class="tax-info">&nbsp; &nbsp; +18% GST</i>
-         </p>
-     </div>
-    </div>
-            </a>
-    
-     <% } %>
-    </div>
+  </div>
+<% } %>
 
+<script>
+  // Tax toggle
+  const taxSwitch = document.getElementById("switchCheckDefault");
+  if (taxSwitch) {
+    taxSwitch.addEventListener("click", () => {
+      document.querySelectorAll(".tax-info").forEach((info) => {
+        info.style.display = taxSwitch.checked ? "inline" : "none";
+      });
+    });
+  }
 
-    <script>
-        let taxSwitch = document.getElementById("switchCheckDefault");
-        taxSwitch.addEventListener("click", () => {
-            let taxInfo = document.querySelectorAll(".tax-info");
-            taxInfo.forEach(info => {
-                if(taxSwitch.checked){
-                    info.style.display = "inline";
-                } else {
-                    info.style.display = "none";
-                }
-            })
-        })
-    </script>
+  // Dropdown -> dedicated /districts/:name page
+  const selectEl = document.getElementById("districtSelect");
+  if (selectEl) {
+    selectEl.addEventListener("change", () => {
+      if (selectEl.value) {
+        window.location.href = `/districts/${encodeURIComponent(selectEl.value)}`;
+      }
+    });
+  }
+
+  // Live filter listings as user types in the single navbar search box
+  const navSearchInput = document.querySelector('input[name="q"]');
+  function filterListings(rawQuery) {
+    const query = (rawQuery || "").trim().toLowerCase();
+    document.querySelectorAll(".listing-link").forEach((cardLink) => {
+      const text = cardLink.textContent.toLowerCase();
+      cardLink.style.display = !query || text.includes(query) ? "" : "none";
+    });
+  }
+
+  if (navSearchInput) {
+    navSearchInput.addEventListener("input", () => filterListings(navSearchInput.value));
+  }
+
+  const urlQuery = new URLSearchParams(window.location.search).get("q");
+  if (urlQuery) {
+    if (navSearchInput) navSearchInput.value = urlQuery;
+    filterListings(urlQuery);
+  }
+
+  // Real Wikipedia photos for Indian cities
+  const cityCache = {};
+  async function fetchCityImage(query) {
+    if (cityCache[query]) return cityCache[query];
+    try {
+      const res = await fetch(
+        `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        if (data.thumbnail?.source) {
+          const url = data.thumbnail.source.replace(/^http:\/\//i, "https://");
+          cityCache[query] = url;
+          return url;
+        }
+      }
+    } catch (e) {
+      console.warn("City image lookup failed:", query, e);
+    }
+    return null;
+  }
+
+  document.querySelectorAll(".city-img").forEach(async (img) => {
+    const alt = img.getAttribute("alt");
+    if (!alt) return;
+    const url = await fetchCityImage(alt.split(",")[0].trim());
+    if (url) img.src = url;
+  });
+</script>

@@ -1,0 +1,138 @@
+<% layout("/layouts/boilerplate") %>
+
+<%
+  const listing = booking.listing || {};
+  const checkInText = new Date(booking.checkIn).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  const checkOutText = new Date(booking.checkOut).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  const statusUpper = String(booking.status || "confirmed").toUpperCase();
+  const paymentUpper = String(booking.paymentStatus || "pending").toUpperCase();
+%>
+
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Checkout &amp; Payment</h2>
+      <div class="text-muted small">Reference: <strong><%= booking.referenceCode %></strong></div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="/bookings" class="btn btn-outline-secondary btn-sm rounded-pill">My Bookings</a>
+      <% if (listing._id) { %>
+        <a href="/listings/<%= listing._id %>" class="btn btn-outline-dark btn-sm rounded-pill">Back to Listing</a>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+          <div>
+            <h4 class="fw-bold mb-1"><%= listing.title || "Stay Reservation" %></h4>
+            <div class="text-muted small">
+              <%= listing.location || "" %><%= listing.country ? `, ${listing.country}` : "" %>
+            </div>
+          </div>
+          <div class="text-end">
+            <span class="badge rounded-pill <%= booking.status === 'cancelled' ? 'text-bg-danger' : 'text-bg-success' %>">
+              <%= statusUpper %>
+            </span>
+            <span class="badge rounded-pill <%= booking.paymentStatus === 'paid' ? 'text-bg-primary' : (booking.paymentStatus === 'refunded' ? 'text-bg-secondary' : 'text-bg-warning text-dark') %>">
+              <%= paymentUpper %>
+            </span>
+          </div>
+        </div>
+
+        <hr />
+
+        <div class="row g-3 small">
+          <div class="col-sm-6">
+            <div class="text-muted">Check-in</div>
+            <div class="fw-semibold"><%= checkInText %></div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted">Check-out</div>
+            <div class="fw-semibold"><%= checkOutText %> (<%= booking.nights %> night<%= booking.nights > 1 ? "s" : "" %>)</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted">Room Type</div>
+            <div class="fw-semibold"><%= booking.roomType %> &times; <%= booking.roomsBooked %></div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted">Guests</div>
+            <div class="fw-semibold"><%= booking.guests %> guest<%= booking.guests > 1 ? "s" : "" %></div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted">Guest Name</div>
+            <div class="fw-semibold"><%= booking.guestName || "Guest" %></div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted">Payment Method</div>
+            <div class="fw-semibold text-uppercase"><%= (booking.paymentMethod || "upi").replace(/_/g, " ") %></div>
+          </div>
+        </div>
+      </div>
+
+      <% if (booking.status !== "cancelled") { %>
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+          <h5 class="fw-bold mb-3">Choose Payment Method</h5>
+          <form action="/bookings/<%= booking._id %>/pay" method="POST" class="d-grid gap-3">
+            <label class="border rounded-3 p-3 d-flex align-items-center gap-3 cursor-pointer">
+              <input class="form-check-input mt-0" type="radio" name="paymentMethod" value="upi" <%= booking.paymentMethod === "upi" ? "checked" : "" %> />
+              <div>
+                <div class="fw-semibold">UPI (Demo)</div>
+                <div class="text-muted small">Instant confirmation, marks payment as PAID.</div>
+              </div>
+            </label>
+
+            <label class="border rounded-3 p-3 d-flex align-items-center gap-3 cursor-pointer">
+              <input class="form-check-input mt-0" type="radio" name="paymentMethod" value="demo_card" <%= booking.paymentMethod === "demo_card" ? "checked" : "" %> />
+              <div>
+                <div class="fw-semibold">Demo Card</div>
+                <div class="text-muted small">Simulated card charge, marks payment as PAID.</div>
+              </div>
+            </label>
+
+            <label class="border rounded-3 p-3 d-flex align-items-center gap-3 cursor-pointer">
+              <input class="form-check-input mt-0" type="radio" name="paymentMethod" value="pay_at_property" <%= booking.paymentMethod === "pay_at_property" ? "checked" : "" %> />
+              <div>
+                <div class="fw-semibold">Pay at Property</div>
+                <div class="text-muted small">Keeps booking CONFIRMED with payment status PENDING.</div>
+              </div>
+            </label>
+
+            <button type="submit" class="btn btn-danger rounded-pill py-2 fw-semibold">
+              Confirm &amp; Record Payment (₹<%= Number(booking.totalAmount || 0).toLocaleString("en-IN") %>)
+            </button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h5 class="fw-bold mb-3">Price Breakdown</h5>
+        <div class="d-flex justify-content-between mb-2 small">
+          <span>₹<%= Number(booking.pricePerNight || 0).toLocaleString("en-IN") %> &times; <%= booking.roomsBooked %> room(s) &times; <%= booking.nights %> night(s)</span>
+          <span>₹<%= Number(booking.subtotal || 0).toLocaleString("en-IN") %></span>
+        </div>
+        <div class="d-flex justify-content-between mb-2 small text-muted">
+          <span>Taxes &amp; fees (12%)</span>
+          <span>₹<%= Number(booking.taxesAndFees || 0).toLocaleString("en-IN") %></span>
+        </div>
+        <hr />
+        <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+          <span>Total</span>
+          <span>₹<%= Number(booking.totalAmount || 0).toLocaleString("en-IN") %></span>
+        </div>
+
+        <% if (booking.status !== "cancelled") { %>
+          <form action="/bookings/<%= booking._id %>/cancel" method="POST" onsubmit="return confirm('Cancel this booking?');">
+            <button type="submit" class="btn btn-outline-danger w-100 rounded-pill">
+              Cancel Booking
+            </button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
